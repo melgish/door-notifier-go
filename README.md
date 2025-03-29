@@ -1,6 +1,6 @@
 # Door Monitor
 
-This Go program monitors the status of your a door sensor and sends
+This Go program monitors the status of a door sensor and sends change
 notifications to an NTFY server.
 
 ## Environment Variables
