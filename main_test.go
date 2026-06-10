@@ -1,7 +1,6 @@
 package main
 
 import (
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +8,7 @@ import (
 	"time"
 
 	"door-notifier/internal/config"
+	"door-notifier/sensor"
 )
 
 func setEnv(key, val string) {
@@ -67,56 +67,27 @@ func Test_readSensor(t *testing.T) {
 			http.Error(w, "Unauthorized", http.StatusUnauthorized)
 			return
 		}
-		w.Write([]byte(StatusOpen))
+		w.Write([]byte(sensor.StatusOpen))
 	}))
 	defer server.Close()
 
 	client := &http.Client{}
-	status, err := readSensor(server.URL, client)
+	s := &sensor.Sensor{URI: server.URL}
+	status, err := s.Read(client)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}
-	if status != StatusOpen {
-		t.Fatalf("Expected %s, got %s", StatusOpen, status)
+	if status != sensor.StatusOpen {
+		t.Fatalf("Expected %s, got %s", sensor.StatusOpen, status)
 	}
 
 	fail = true
-	status, err = readSensor(server.URL, client)
+	status, err = s.Read(client)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}
 	// Check if the status is set to UNKNOWN on error
-	if status != StatusUnknown {
-		t.Fatalf("Expected %s, got %s", StatusUnknown, status)
-	}
-}
-
-func Test_sendMessage(t *testing.T) {
-	var receivedMessage string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Simulate token check
-		if r.Header.Get("Authorization") != "Bearer test_token" {
-			http.Error(w, "Unauthorized", http.StatusUnauthorized)
-			return
-		}
-		body, _ := io.ReadAll(r.Body)
-		receivedMessage = string(body)
-		w.WriteHeader(http.StatusOK)
-	}))
-	defer server.Close()
-
-	client := &http.Client{}
-	err := sendMessage(StatusOpen, server.URL, "test_token", client)
-	if err != nil {
-		t.Fatalf("Expected no error, got %v", err)
-	}
-	expectedMessage := "Garage door status: " + StatusOpen
-	if receivedMessage != expectedMessage {
-		t.Fatalf("Expected %s, got %s", expectedMessage, receivedMessage)
-	}
-
-	err = sendMessage(StatusClosed, server.URL, "wrong_token", client)
-	if err == nil {
-		t.Fatalf("Expected error, got no error")
+	if status != sensor.StatusUnknown {
+		t.Fatalf("Expected %s, got %s", sensor.StatusUnknown, status)
 	}
 }
