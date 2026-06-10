@@ -1,6 +1,6 @@
 # Exclude everything by default
 **/*
-# Include go module config
+
+# Allow go source
 !go.*
-# Include go source
-!*.go
+!**/*.go
