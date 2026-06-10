@@ -55,7 +55,7 @@ func loadFromEnv() (*Settings, error) {
 
 	s.NotifyToken = get(EnvNotifyToken, "")
 	s.NotifyURI = get(EnvNotifyURI, "")
-	s.NotifyOnStart = get(EnvNotifyOnStart, "true") == "true"
+	s.NotifyOnStart = get(EnvNotifyOnStart, "false") == "true"
 	s.SensorURI = get(EnvSensorURI, "")
 
 	str := get(EnvNotifyAfter, DefaultNotifyAfter)
@@ -72,7 +72,7 @@ func loadFromEnv() (*Settings, error) {
 	if str != "" {
 		duration, err := time.ParseDuration(str)
 		if err != nil {
-			missing = append(missing, EnvNotifyAfter+" could not be parsed.")
+			missing = append(missing, EnvSensorInterval+" could not be parsed.")
 		} else {
 			s.SensorInterval = duration
 		}
