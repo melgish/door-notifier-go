@@ -7,55 +7,38 @@ import (
 	"os"
 	"testing"
 	"time"
+
+	"door-notifier/internal/config"
 )
 
-func Test_getDuration(t *testing.T) {
-	const thirtyMinutes = 30 * time.Minute
-	os.Setenv("GOOD_DURATION", "2h")
-	defer os.Unsetenv("GOOD_DURATION")
-	os.Setenv("BAD_DURATION", "hello nurse")
-	defer os.Unsetenv("BAD_DURATION")
+func setEnv(key, val string) {
+	os.Setenv(key, val)
+}
 
-	duration, err := getDuration("GOOD_DURATION", thirtyMinutes)
-	if err != nil {
-		t.Fatalf("Expected no error, got %v", err)
-	}
+func unsetEnv(key string) {
+	os.Unsetenv(key)
+}
 
-	if duration != 2*time.Hour {
-		t.Fatalf("Expected 2h, got %v", duration)
-	}
-
-	duration, err = getDuration("NON_EXISTENT", thirtyMinutes)
-	if err != nil {
-		t.Fatalf("Expected no error, got %v", err)
-	}
-	if duration != thirtyMinutes {
-		t.Fatalf("Expected 1h, got %v", duration)
-	}
-
-	duration, err = getDuration("BAD_DURATION", thirtyMinutes)
-	if err == nil {
-		t.Fatal("Expected error, got no error")
-	}
-	if duration != 0 {
-		t.Fatalf("Expected 0, got %v", duration)
-	}
+func cleanup() {
+	unsetEnv(config.EnvNotifyAfter)
+	unsetEnv(config.EnvNotifyOnStart)
+	unsetEnv(config.EnvNotifyToken)
+	unsetEnv(config.EnvNotifyURI)
+	unsetEnv(config.EnvSensorInterval)
+	unsetEnv(config.EnvSensorURI)
+	config.Reset()
 }
 
 func Test_loadSettings(t *testing.T) {
-	os.Setenv(EnvNotifyAfter, "30m")
-	os.Setenv(EnvNotifyOnStart, "true")
-	os.Setenv(EnvNotifyToken, "test_token")
-	os.Setenv(EnvNotifyURI, "http://example.com/notify")
-	os.Setenv(EnvSensorInterval, "10m")
-	os.Setenv(EnvSensorURI, "http://example.com/sensor")
-	defer os.Clearenv()
+	setEnv(config.EnvNotifyAfter, "30m")
+	setEnv(config.EnvNotifyOnStart, "true")
+	setEnv(config.EnvNotifyToken, "test_token")
+	setEnv(config.EnvNotifyURI, "http://example.com/notify")
+	setEnv(config.EnvSensorInterval, "10m")
+	setEnv(config.EnvSensorURI, "http://example.com/sensor")
+	defer cleanup()
 
-	settings, err := loadSettings()
-
-	if err != nil {
-		t.Fatalf("Expected no error, got %v", err)
-	}
+	settings := config.MustGet()
 
 	if settings.NotifyAfter != 30*time.Minute {
 		t.Fatalf("Expected 30m, got %v", settings.NotifyAfter)
