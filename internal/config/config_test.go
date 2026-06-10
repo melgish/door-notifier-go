@@ -39,8 +39,8 @@ func TestGet_Defaults(t *testing.T) {
 	if got.NotifyAfter != notifyAfter {
 		t.Errorf("NotifyAfter = %v, want %v", got.NotifyAfter, notifyAfter)
 	}
-	if got.NotifyOnStart != true {
-		t.Errorf("NotifyOnStart = %v, want true", got.NotifyOnStart)
+	if got.NotifyOnStart != false {
+		t.Errorf("NotifyOnStart = %v, want false", got.NotifyOnStart)
 	}
 	sensorInterval, _ := time.ParseDuration(DefaultSensorInterval)
 	if got.SensorInterval != sensorInterval {

@@ -11,7 +11,7 @@ import (
 const (
 	DefaultNotifyAfter    = "1h"
 	DefaultSensorInterval = "5m"
-	DefaultNotifyOnStart  = false
+	DefaultNotifyOnStart  = "false"
 
 	EnvNotifyAfter    = "NOTIFY_AFTER"
 	EnvNotifyOnStart  = "NOTIFY_ON_START"
@@ -55,7 +55,7 @@ func loadFromEnv() (*Settings, error) {
 
 	s.NotifyToken = get(EnvNotifyToken, "")
 	s.NotifyURI = get(EnvNotifyURI, "")
-	s.NotifyOnStart = get(EnvNotifyOnStart, "false") == "true"
+	s.NotifyOnStart = get(EnvNotifyOnStart, DefaultNotifyOnStart) == "true"
 	s.SensorURI = get(EnvSensorURI, "")
 
 	str := get(EnvNotifyAfter, DefaultNotifyAfter)
