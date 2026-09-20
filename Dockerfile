@@ -1,5 +1,5 @@
 # spell-checker: ignore ldflags trixie
-FROM golang:1.26.4-trixie AS build
+FROM golang:1.27-trixie AS build
 WORKDIR /build
 
 COPY go.mod go.sum ./
